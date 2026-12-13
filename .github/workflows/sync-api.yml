@@ -1,0 +1,64 @@
+name: Sync the Core API reference
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-core-openapi
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'orilla-video/docs' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read the schema at an immutable Core revision
+        id: schema
+        run: |
+          set -euo pipefail
+          sha=$(curl -fsSL --retry 3 https://api.github.com/repos/orilla-video/orilla/commits/main | jq -er .sha)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          curl -fsSL --retry 3 "https://raw.githubusercontent.com/orilla-video/orilla/$sha/docs/openapi.json" -o "$RUNNER_TEMP/openapi.json"
+          jq -e '(.openapi | startswith("3.")) and .info.title == "Orilla Video API" and (.paths | type == "object" and length > 0) and (has("servers") | not)' "$RUNNER_TEMP/openapi.json" >/dev/null
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if ! cmp -s schema/openapi.json "$RUNNER_TEMP/openapi.json"; then
+            cp "$RUNNER_TEMP/openapi.json" schema/openapi.json
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.schema.outputs.changed == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Verify the updated reference
+        if: steps.schema.outputs.changed == 'true'
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+          PUBLIC_DOCS_URL: https://orilla-docs.orbicloud.app
+        run: |
+          npm install --global pnpm@11.26.0
+          pnpm install --frozen-lockfile
+          pnpm check
+          pnpm build
+      - name: Commit only the verified schema
+        if: steps.schema.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REVISION: ${{ steps.schema.outputs.sha }}
+        run: |
+          set -euo pipefail
+          cmp schema/openapi.json "$RUNNER_TEMP/openapi.json"
+          base64 -w0 schema/openapi.json > "$RUNNER_TEMP/schema.b64"
+          jq -n --arg sha "$(git rev-parse HEAD:schema/openapi.json)" \
+            --arg message "Sync API reference from orilla-video/orilla@$SOURCE_REVISION" \
+            --rawfile content "$RUNNER_TEMP/schema.b64" \
+            '{sha: $sha, message: $message, content: $content, branch: "main"}' |
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/schema/openapi.json" --input - --jq .commit.html_url
