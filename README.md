@@ -36,6 +36,8 @@ The defaults target native development. For a default local Compose installation
 
 ## Deploy
 
+Changes on `main` deploy independently to [orilla-docs.orbicloud.app](https://orilla-docs.orbicloud.app/) through a signed GitHub push webhook to Coolify. Forks need their own deployment configuration.
+
 Publish `dist/` at the domain root or build the Nginx image. In Coolify, use the Dockerfile build pack, repository root as the build context, `/Dockerfile`, and container port 80. Supply all four origins as **build arguments**. The container build ignores local environment files.
 
 ```sh
