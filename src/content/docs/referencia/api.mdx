@@ -24,13 +24,13 @@ The sidebar reference is generated from a copy of the OpenAPI registered by Fast
 
 Schema security declarations may be less specific on some internal routes. Use this table and the server's actual authorization checks as the reference for those families. Do not send administrative credentials to the player or browser.
 
-## Update the copy
+## How the reference stays current
 
 [Orilla Core](https://github.com/orilla-video/orilla) owns the routes and the OpenAPI exporter. It can register the routes without opening a port or querying application data. The [documentation repository](https://github.com/orilla-video/docs) builds the reference from its checked-in `schema/openapi.json`. The build needs neither a running API nor a Core checkout.
 
-When routes change, review the exported schema alongside the Core change. Sync that snapshot into the documentation repository, review the diff for sensitive example data, then run `pnpm check` and `pnpm build` there. Use your own installation's OpenAPI endpoint to inspect the exact version you run.
+When you change a route in Core, run `pnpm docs:sync-api` there. Review `docs/openapi.json` for contract changes and sensitive examples before committing it with the route.
 
-The reference reflects schemas declared by the routes. It does not add fields or guarantees that the backend does not describe. See the [SDK guide](/integrations/sdk/) for client resources and extensions.
+The [sync workflow](https://github.com/orilla-video/docs/actions/workflows/sync-api.yml) checks the main branch of Core every hour. When the schema changes, the workflow builds and checks the guides before committing the snapshot. The commit identifies the exact Core revision. You can [review previous snapshots](https://github.com/orilla-video/docs/commits/main/schema/openapi.json) or inspect `/docs` on your installation for the contract your server exposes.
 
 ## Read the reference alongside the guides
 
