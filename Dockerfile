@@ -14,8 +14,6 @@ COPY src ./src
 COPY schema/openapi.json ./schema/openapi.json
 ARG PUBLIC_SITE_URL=http://127.0.0.1:5180
 ARG PUBLIC_DOCS_URL=http://127.0.0.1:5181
-ARG PUBLIC_APP_URL=http://127.0.0.1:5178
-ARG PUBLIC_API_URL=http://127.0.0.1:4321
 RUN pnpm build
 
 FROM ${NGINX_IMAGE} AS public-site

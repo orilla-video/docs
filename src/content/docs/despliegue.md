@@ -52,10 +52,8 @@ The [landing page](https://github.com/orilla-video/site) and [documentation](htt
 | --- | --- |
 | `PUBLIC_SITE_URL` | Landing page origin |
 | `PUBLIC_DOCS_URL` | Documentation origin |
-| `PUBLIC_APP_URL` | Core dashboard origin |
-| `PUBLIC_API_URL` | Core API origin for links in the documentation |
 
-Use full origins such as `https://video.example.com`. The dashboard and API usually share one origin. Never put secrets in these variables. Astro embeds them during the build, so rebuild to change them.
+Use full origins such as `https://docs.example.com`. Both websites work independently of your dashboard and API. Never put secrets in these variables. Astro embeds them during the build, so rebuild to change them.
 
 For static hosting, set the variables in your build environment or a local `.env` file and run the following commands from the selected website repository.
 

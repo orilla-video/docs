@@ -29,23 +29,19 @@ Copy [.env.example](.env.example) to `.env` for local overrides. Use public orig
 | --- | --- |
 | `PUBLIC_DOCS_URL` | This documentation site |
 | `PUBLIC_SITE_URL` | Landing page |
-| `PUBLIC_APP_URL` | Core dashboard |
-| `PUBLIC_API_URL` | Core API for Swagger and OpenAPI links |
 
-The defaults target native development. For a default local Compose installation, set both dashboard and API origins to `http://127.0.0.1:18080`.
+The documentation serves its own `/openapi.json` from the checked-in schema. Keep dashboard and API addresses specific to each installation out of public links.
 
 ## Deploy
 
 Changes on `main` deploy independently to [orilla-docs.orbicloud.app](https://orilla-docs.orbicloud.app/) through a signed GitHub push webhook to Coolify. Forks need their own deployment configuration.
 
-Publish `dist/` at the domain root or build the Nginx image. In Coolify, use the Dockerfile build pack, repository root as the build context, `/Dockerfile`, and container port 80. Supply all four origins as **build arguments**. The container build ignores local environment files.
+Publish `dist/` at the domain root or build the Nginx image. In Coolify, use the Dockerfile build pack, repository root as the build context, `/Dockerfile`, and container port 80. Supply both origins as **build arguments**. The container build ignores local environment files.
 
 ```sh
 docker build --target public-site -t orilla-docs \
   --build-arg PUBLIC_DOCS_URL=https://docs.example.com \
-  --build-arg PUBLIC_SITE_URL=https://www.example.com \
-  --build-arg PUBLIC_APP_URL=https://video.example.com \
-  --build-arg PUBLIC_API_URL=https://video.example.com .
+  --build-arg PUBLIC_SITE_URL=https://www.example.com .
 docker run --rm -p 127.0.0.1:8081:80 orilla-docs
 ```
 

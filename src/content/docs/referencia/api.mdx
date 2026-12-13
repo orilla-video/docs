@@ -4,12 +4,11 @@ description: Browse Orilla routes generated from the backend’s actual OpenAPI 
 slug: reference/api
 ---
 
-import ApiLinks from "../../../components/ApiLinks.astro";
 import schema from "../../../../schema/openapi.json";
 
 The sidebar reference is generated from a copy of the OpenAPI registered by Fastify. The current snapshot contains **{Object.keys(schema.paths).length} paths**. It includes native routes and the video, system, and data families. Guides explain usage; the reference shows the contract declared by the backend.
 
-<ApiLinks />
+[Download the OpenAPI schema](/openapi.json) for this reference. For the version running on your server, open `/docs` for Swagger UI or `/openapi.json` at your own Orilla address.
 
 ## Authentication
 
@@ -30,7 +29,7 @@ Schema security declarations may be less specific on some internal routes. Use t
 
 When you change a route in Core, run `pnpm docs:sync-api` there. Review `docs/openapi.json` for contract changes and sensitive examples before committing it with the route.
 
-The [sync workflow](https://github.com/orilla-video/docs/actions/workflows/sync-api.yml) checks the main branch of Core every hour. When the schema changes, the workflow builds and checks the guides before committing the snapshot. The commit identifies the exact Core revision. You can [review previous snapshots](https://github.com/orilla-video/docs/commits/main/schema/openapi.json) or inspect `/docs` on your installation for the contract your server exposes.
+The [sync workflow](https://github.com/orilla-video/docs/actions/workflows/sync-api.yml) checks the main branch of Core every hour. When the schema changes, the workflow builds and checks the guides before committing the snapshot. The commit identifies the exact Core revision. You can [review previous snapshots](https://github.com/orilla-video/docs/commits/main/schema/openapi.json).
 
 ## Read the reference alongside the guides
 
