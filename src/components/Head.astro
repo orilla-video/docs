@@ -1,0 +1,97 @@
+---
+import { operations } from "../lib/api-routes.mjs";
+import { describeOperation } from "../lib/api-descriptions.mjs";
+import schema from "../../schema/openapi.json";
+
+const { entry, head, lang } = Astro.locals.starlightRoute;
+const { pathname } = Astro.url;
+const root = new URL("/", Astro.site ?? Astro.url);
+const home = pathname === "/";
+const missing = entry.id === "404" || pathname === "/404/" || pathname === "/404.html";
+const canonical = new URL(pathname, root).href;
+const image = new URL("/social-card.png", root).href;
+const imageAlt = "Orilla. Build with video. Guides, SDK and API reference.";
+const operation = operations.find((item) => item.url === pathname);
+const siteName = "Orilla Docs";
+const product = "https://github.com/orilla-video/orilla";
+const guideTitles: Record<string, string> = {
+  "/": "Orilla documentation | Self-hosted video, SDK and API",
+  "/quickstart/": "Video API quickstart with the TypeScript SDK",
+  "/deployment/": "Self-host Orilla with Docker Compose",
+  "/player/": "Embed the Orilla video player with React, HTML or iframe",
+  "/security/": "Secure video playback with signed links",
+  "/analytics/": "Video playback analytics and quality metrics",
+  "/reference/api/": "Video API reference and OpenAPI schema",
+  "/reference/limits/": "Video formats, file sizes and playback limits",
+  "/fundamentals/": "Video assets, processing and playback IDs",
+};
+let heading = guideTitles[pathname] ?? entry.data.title;
+let description = entry.data.description ?? "Guides and API reference for Orilla Core.";
+if (operation) {
+  const { method, path } = operation;
+  const methods = schema.paths[path as keyof typeof schema.paths];
+  const contract = methods[method.toLowerCase() as keyof typeof methods];
+  heading = method + " " + path;
+  description = describeOperation(heading, contract);
+}
+const title = home ? heading : heading + (operation ? " | Orilla API" : " | " + siteName);
+const trail = [
+  { name: siteName, item: root.href },
+  ...(operation ? [{ name: "API reference", item: new URL("/reference/api/", root).href }] : []),
+  { name: heading, item: canonical },
+];
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": home ? "WebSite" : "TechArticle",
+  "@id": canonical + (home ? "#website" : "#article"),
+  name: home ? siteName : heading,
+  url: canonical,
+  inLanguage: lang,
+  description,
+  image,
+  about: { "@type": "SoftwareSourceCode", name: "Orilla Core", codeRepository: product },
+  ...(!home && {
+    headline: heading,
+    isPartOf: { "@id": root.href + "#website" },
+  }),
+};
+const breadcrumbs = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map((link, index) => ({ "@type": "ListItem", position: index + 1, ...link })),
+};
+// Retain Starlight's viewport, icons, localization and extension tags.
+const defaults = head.filter(({ tag, attrs }) => {
+  if (tag === "title") return false;
+  if (tag === "link" && attrs?.rel === "canonical") return false;
+  if (tag !== "meta") return true;
+  return !["description", "robots", "twitter:card"].includes(String(attrs?.name)) &&
+    !["og:title", "og:site_name", "og:description", "og:type", "og:url"].includes(String(attrs?.property));
+});
+const json = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003c");
+---
+{defaults.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
+<title>{title}</title>
+<meta name="description" content={description} />
+{missing ? <meta name="robots" content="noindex,follow" /> : (
+  <>
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="max-image-preview:large" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:type" content={home ? "website" : "article"} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <script type="application/ld+json" set:html={json(structuredData)} />
+    {!home && <script type="application/ld+json" set:html={json(breadcrumbs)} />}
+  </>
+)}

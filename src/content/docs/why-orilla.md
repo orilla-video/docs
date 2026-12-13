@@ -4,9 +4,13 @@ description: Build an on-demand video and audio workflow on infrastructure your 
 slug: why-orilla
 ---
 
-Orilla brings media ingestion, processing, playback, and observation into one on-demand workflow. Your team can manage content in the dashboard, integrate it into a product through the API, and run the platform on its own infrastructure.
+Orilla Core is an open-source platform for hosting video and audio on demand. Your team runs the dashboard, API, FFmpeg workers and storage. Viewers can watch adaptive HLS streams in an embedded player.
 
-Start here if you are deciding how Orilla fits your application. For a working integration, [publish your first video](/quickstart/).
+## Is Orilla free to self-host?
+
+You can run [Orilla Core under the AGPL-3.0-only license](https://github.com/orilla-video/orilla/blob/main/LICENSE). The [TypeScript SDK](https://github.com/orilla-video/orilla/tree/main/packages/sdk) and [player](https://github.com/orilla-video/orilla/tree/main/packages/player) use the MIT license. Your team covers infrastructure costs, including transcoding, storage and bandwidth.
+
+For a working integration, [publish your first video](/quickstart/).
 
 ## Own the workflow and its infrastructure
 

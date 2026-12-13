@@ -1,3 +1,5 @@
+import { prepareRoutes } from "./src/lib/prepare-routes.mjs";
+import { redirects } from "./src/lib/api-routes.mjs";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import starlightOpenAPI, { openAPISidebarGroups } from "starlight-openapi";
@@ -10,32 +12,22 @@ const env = loadEnv(
   "PUBLIC_",
 );
 
+function origin(key, fallback) {
+  const url = new URL(env[key] || fallback);
+  if (!["https:", "http:"].includes(url.protocol) || url.href !== url.origin + "/") {
+    throw new Error(key + " must be an HTTP(S) origin without a path or credentials.");
+  }
+  return url.origin;
+}
+
+const site = origin("PUBLIC_DOCS_URL", "http://127.0.0.1:5181");
+origin("PUBLIC_SITE_URL", "http://127.0.0.1:5180");
+const displaySchema = prepareRoutes();
+
 export default defineConfig({
-  site: env.PUBLIC_DOCS_URL,
+  site,
   trailingSlash: "always",
-  redirects: {
-    "/primeros-pasos/": "/getting-started/",
-    "/usar-orilla/": "/dashboard-guide/",
-    "/cuenta/": "/account/",
-    "/integraciones/sdk/": "/integrations/sdk/",
-    "/integraciones/subidas/": "/integrations/uploads/",
-    "/integraciones/webhooks/": "/integrations/webhooks/",
-    "/video/importar/": "/video/imports/",
-    "/video/opciones/": "/video/options/",
-    "/video/recortes/": "/video/clips/",
-    "/reproductor/": "/player/",
-    "/seguridad/": "/security/",
-    "/analiticas/": "/analytics/",
-    "/datos/comparaciones/": "/data/comparisons/",
-    "/datos/monitoring/": "/data/monitoring/",
-    "/datos/notificaciones/": "/data/notifications/",
-    "/consumo/": "/usage/",
-    "/desarrollo-local/": "/local-development/",
-    "/despliegue/": "/deployment/",
-    "/referencia/limites/": "/reference/limits/",
-    "/referencia/estado/": "/reference/status/",
-    "/referencia/api/": "/reference/api/",
-  },
+  redirects,
   integrations: [
     starlight({
       title: "orilla.",
@@ -50,6 +42,7 @@ export default defineConfig({
       favicon: "/favicon.svg",
       customCss: ["@fontsource-variable/manrope", "./src/styles/custom.css"],
       components: {
+        Head: "./src/components/Head.astro",
         Footer: "./src/components/Footer.astro",
         SocialIcons: "./src/components/SiteLinks.astro",
       },
@@ -119,10 +112,7 @@ export default defineConfig({
             label: "API reference",
             // The pinned parser escapes file URLs a second time. Pass literal
             // spaces so checkouts such as "Orilla Core" resolve correctly.
-            schema: new URL(
-              "./schema/openapi.json",
-              import.meta.url,
-            ).href.replaceAll("%20", " "),
+            schema: displaySchema.href.replaceAll("%20", " "),
             collapsed: true,
           },
         ]),

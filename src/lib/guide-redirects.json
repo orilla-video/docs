@@ -1,0 +1,23 @@
+{
+  "/primeros-pasos/": "/getting-started/",
+  "/usar-orilla/": "/dashboard-guide/",
+  "/cuenta/": "/account/",
+  "/integraciones/sdk/": "/integrations/sdk/",
+  "/integraciones/subidas/": "/integrations/uploads/",
+  "/integraciones/webhooks/": "/integrations/webhooks/",
+  "/video/importar/": "/video/imports/",
+  "/video/opciones/": "/video/options/",
+  "/video/recortes/": "/video/clips/",
+  "/reproductor/": "/player/",
+  "/seguridad/": "/security/",
+  "/analiticas/": "/analytics/",
+  "/datos/comparaciones/": "/data/comparisons/",
+  "/datos/monitoring/": "/data/monitoring/",
+  "/datos/notificaciones/": "/data/notifications/",
+  "/consumo/": "/usage/",
+  "/desarrollo-local/": "/local-development/",
+  "/despliegue/": "/deployment/",
+  "/referencia/limites/": "/reference/limits/",
+  "/referencia/estado/": "/reference/status/",
+  "/referencia/api/": "/reference/api/"
+}

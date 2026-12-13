@@ -11,9 +11,17 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the local guides](http://127.0.0.1:5181). Edit English content in `src/content/docs/`. Existing filenames may be in Spanish. Preserve public slugs and redirects when moving pages. Sidebar entries and redirects live in `astro.config.mjs`.
+Open [the local guides](http://127.0.0.1:5181). Edit English content in `src/content/docs/`. Existing filenames may be in Spanish. Preserve public slugs and redirects when moving pages. Sidebar entries live in `astro.config.mjs`.
 
 Run `pnpm check` and `pnpm build` before submitting changes. Stop the development server and run `pnpm preview` to inspect the generated pages, search and API reference.
+
+## Search and stable URLs
+
+After `pnpm build`, run `pnpm test` to check canonical links, metadata, redirects, sitemaps and the published schema. The site serves `/robots.txt`, `/sitemap-index.xml` and a plain-text guide directory at `/llms.txt`. Set `PUBLIC_DOCS_URL` to the production origin before building.
+
+Keep the public slugs in guide frontmatter stable. Record older paths in `src/lib/guide-redirects.json`. API pages use the method and path, such as `/api/operations/get-v1-quotas/`. The legacy URL table in `src/lib/legacy-api-urls.json` preserves the original paths. If an operation is retired, map its former URLs to a relevant replacement before removing it from the table.
+
+The build generates static redirect pages with `noindex` and a matching Nginx map in `.local/redirects.map`. The container issues HTTP 301 redirects. When using a different host, configure permanent redirects there as well.
 
 ## Update the API reference
 

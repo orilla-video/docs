@@ -48,6 +48,7 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm check
           pnpm build
+          pnpm test
       - name: Commit only the verified schema
         if: steps.schema.outputs.changed == 'true'
         env:

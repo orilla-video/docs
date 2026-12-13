@@ -18,7 +18,8 @@ RUN pnpm build
 
 FROM ${NGINX_IMAGE} AS public-site
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /build/dist /usr/share/nginx/html
+COPY --from=build /build/.local/redirects.map /etc/nginx/orilla-redirects.map
+COPY --from=build /build/dist /srv/orilla
 COPY LICENSE TRADEMARKS.md NOTICES.md /usr/share/doc/orilla/
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \

@@ -1,12 +1,13 @@
 ---
 title: API reference
-description: Browse Orilla routes generated from the backend’s actual OpenAPI schema.
+description: Explore Orilla API endpoints by HTTP method and path, compare authentication requirements, and download the OpenAPI schema for your integration.
 slug: reference/api
 ---
 
 import schema from "../../../../schema/openapi.json";
+import { operations } from "../../../lib/api-routes.mjs";
 
-The sidebar reference is generated from a copy of the OpenAPI registered by Fastify. The current snapshot contains **{Object.keys(schema.paths).length} paths**. It includes native routes and the video, system, and data families. Guides explain usage; the reference shows the contract declared by the backend.
+The Orilla API covers video ingestion, playback, analytics, and administration. This reference lists **{operations.length} operations** across **{Object.keys(schema.paths).length} paths** from the Orilla Core OpenAPI schema. Choose a method and path in the sidebar to see the request and response contract.
 
 [Download the OpenAPI schema](/openapi.json) for this reference. For the version running on your server, open `/docs` for Swagger UI or `/openapi.json` at your own Orilla address.
 
