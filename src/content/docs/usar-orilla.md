@@ -6,6 +6,8 @@ slug: dashboard-guide
 
 You need an account in your Orilla installation. An administrator can invite you and grant access to an organization and environment. Write actions depend on your role.
 
+[Watch the 45-second Orilla Core demo](https://github.com/orilla-video/orilla/raw/refs/heads/main/docs/media/orilla-product-demo-45s.mp4) (silent MP4) or [follow the steps in text](https://github.com/orilla-video/orilla/blob/main/docs/product-demo.md). The demo follows one file from upload to playback on a separate website and then back to the dashboard for analytics.
+
 ## Enter your workspace
 
 Sign in with your email and password and, if you enabled MFA, your second factor. [Reset your password or configure MFA](/account/) through the account flows. Select the organization and environment where you want to work: content and permissions are separated by environment.
